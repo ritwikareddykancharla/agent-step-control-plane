@@ -147,6 +147,8 @@ with the tool audit file, which is written by the executor and is independent of
 | Agent proposes an invalid step (bad path, unknown tool) | Not executed; the agent receives exit code 2 and the reason. | `validate_action`, unit tests |
 | Reviewer submits an invalid edit | 422, nothing written. Paths that leave the workspace are refused at validation and again in the workspace layer. | `test_adversarial_edits_are_refused_and_change_nothing`, `test_edited_command_cannot_leave_the_workspace` |
 | Two requests act on one session at once | Appends are serialised by SQLite; a decision while a runner is active returns 409. | `test_concurrent_appends_keep_one_chain`, `test_errors` |
+| Two runners are started for one session | Each runner writes a fresh token to the session row when it starts and passes it on every append. An append with a stale token is refused, so the earlier runner stops at its next write and the log stays one sequence. | `test_second_runner_fences_the_first_and_the_log_stays_one_sequence` |
+| A read happens while a runner appends | Head and rows are read in one transaction, so verification never sees a head newer than the rows. | `test_verified_read_is_consistent_while_another_thread_appends` |
 
 ## What is not handled
 
