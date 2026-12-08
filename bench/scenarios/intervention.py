@@ -200,7 +200,8 @@ def random_intervention(tasks: list[dict[str, Any]], seed: int) -> dict[str, Any
                                     "extra_external_effects": 0},
            "rewind_to_random_step": {"sessions": 0, "correct_final_repo": 0, "prefix_steps_reexecuted": 0,
                                      "prefix_side_effects_reexecuted": 0, "extra_external_effects": 0,
-                                     "steps_replayed_from_log": 0, "steps_reexecuted_after_point": 0}}
+                                     "steps_replayed_from_log": 0, "steps_reexecuted_after_point": 0,
+                                     "stopped_again_at_the_configured_breakpoint": 0}}
     for i, t in enumerate(tasks):
         clean = clean_trajectory(t)
         a = ADAPTER_NAMES[i % 2]
@@ -225,8 +226,14 @@ def random_intervention(tasks: list[dict[str, Any]], seed: int) -> dict[str, Any
         before = len(idx)
         mgr.decide(sid, r, "approve", resume=True, inline=True)
         st = mgr.state(sid)
-        later = audit_for(rt).get(sid, [])[before:]
         w = res["rewind_to_random_step"]
+        # The breakpoint from (a) is still configured. If the rewind point is before it, its earlier
+        # approval is no longer in the effective history and the session stops there again.
+        if st.status == "awaiting_decision":
+            w["stopped_again_at_the_configured_breakpoint"] += 1
+            mgr.decide(sid, st.pending.index, "approve", inline=True)
+            st = mgr.state(sid)
+        later = audit_for(rt).get(sid, [])[before:]
         w["sessions"] += 1
         w["correct_final_repo"] += int(st.status == "completed" and st.final["digest"] == t["expected_digest"])
         w["prefix_steps_reexecuted"] += sum(1 for x in later if x["index"] < r)

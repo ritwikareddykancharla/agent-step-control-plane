@@ -126,7 +126,7 @@ folded state with an uninterrupted reference run of the same script.
 <!-- results:start -->
 Model: **scripted model (deterministic simulation)**. Agent steps come from scripted trajectories replayed by ScriptedClient. No language model was called. Reviewer decisions are scripted too. Timings, recovery results and execution counts are measurements of this code on this machine.
 
-Run 2026-12-08T22:04:48+0530, Python 3.13.15, macOS-26.6.2-arm64-arm-64bit-Mach-O; dataset seed 20261208, 150 tasks (90 clean, 60 with one planted bad step), 7 to 30 steps each; code at commit `5a7ec4a`. Source: [`bench/results/results.json`](bench/results/results.json).
+Run 2026-12-08T23:06:19+0530, Python 3.13.15, macOS-26.6.2-arm64-arm-64bit-Mach-O; dataset seed 20261208, 150 tasks (90 clean, 60 with one planted bad step), 7 to 30 steps each; code at commit `0330d15`. Source: [`bench/results/results.json`](bench/results/results.json).
 
 | Measure | Control plane | Baseline (no log, restart to correct) | Note |
 | --- | --- | --- | --- |
@@ -201,7 +201,7 @@ Computing the ranking took a median of 0.0449 ms. That is machine time; the time
 | --- | --- |
 | Two adapters, same tasks | 150/150 identical step sequences; 150/150 both reach the expected repository |
 | Stop at a random step, approve from a new manager, continue | 150/150 correct; 0 duplicate executions |
-| Rewind a finished session to a random step and resume | 79/150 correct; 0 steps before the point executed again; 1179 steps replayed from the log; 0 extra external effects |
+| Rewind a finished session to a random step and resume | 150/150 correct; 0 steps before the point executed again; 1179 steps replayed from the log; 0 extra external effects; 71 sessions stopped again at the breakpoint that was still configured and were approved again |
 | Policy gate only (no knowledge of planted positions) | 38/60 planted steps stopped before running; 57 pauses on steps that were fine out of 1757 actions; 128/150 tasks end correct |
 | Scripted transient model errors at 20% | 477 errors injected; 150/150 sessions completed correctly |
 | Load: 120 sessions, 16 concurrent clients, one SSE reader each | 120/120 correct with an ordered stream; 255.3 steps/s; SSE lag p50 27.0 ms, p95 52.4 ms, max 611.6 ms |

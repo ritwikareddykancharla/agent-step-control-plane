@@ -1,6 +1,6 @@
 {
  "meta": {
-  "generated_at": "2026-12-08T22:04:48+0530",
+  "generated_at": "2026-12-08T23:06:19+0530",
   "model": "scripted model (deterministic simulation)",
   "model_note": "Agent steps come from scripted trajectories replayed by ScriptedClient. No language model was called. Reviewer decisions are scripted too. Timings, recovery results and execution counts are measurements of this code on this machine.",
   "dataset": {
@@ -22,19 +22,9 @@
   "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
   "machine": "arm64",
   "sqlite_synchronous": "NORMAL (WAL)",
-  "code_commit": "5a7ec4a",
+  "code_commit": "0330d15",
   "scenario_seconds": {
-   "adapter_equivalence": 13.3,
-   "unattended": 19.3,
-   "planted_fixes": 20.5,
-   "random_intervention": 8.9,
-   "policy_gate": 10.0,
-   "transient_errors": 7.8,
-   "crash_points": 23.7,
-   "kill_restart": 10.6,
-   "corruption": 7.0,
-   "reconstruction_scaling": 21.7,
-   "load": 9.2
+   "random_intervention": 10.0
   }
  },
  "summary": [
@@ -370,12 +360,13 @@
    },
    "rewind_to_random_step": {
     "sessions": 150,
-    "correct_final_repo": 79,
+    "correct_final_repo": 150,
     "prefix_steps_reexecuted": 0,
     "prefix_side_effects_reexecuted": 0,
     "extra_external_effects": 0,
     "steps_replayed_from_log": 1179,
-    "steps_reexecuted_after_point": 730
+    "steps_reexecuted_after_point": 1029,
+    "stopped_again_at_the_configured_breakpoint": 71
    }
   },
   "policy_gate": {

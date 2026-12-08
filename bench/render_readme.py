@@ -83,7 +83,8 @@ def scripted() -> str:
         ["Rewind a finished session to a random step and resume",
          f"{w['correct_final_repo']}/{w['sessions']} correct; {w['prefix_steps_reexecuted']} steps before the "
          f"point executed again; {w['steps_replayed_from_log']} steps replayed from the log; "
-         f"{w['extra_external_effects']} extra external effects"],
+         f"{w['extra_external_effects']} extra external effects; {w['stopped_again_at_the_configured_breakpoint']} "
+         "sessions stopped again at the breakpoint that was still configured and were approved again"],
         ["Policy gate only (no knowledge of planted positions)",
          f"{pg['planted_caught_total']}/{pg['planted_total']} planted steps stopped before running; "
          f"{pg['pauses_on_steps_that_were_fine']} pauses on steps that were fine out of {pg['action_steps']} "
