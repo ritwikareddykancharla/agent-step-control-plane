@@ -215,20 +215,20 @@ The rules and the dataset were written together; this shows what the rules cover
 <!-- bedrock:start -->
 Source: [`bench/results/results_bedrock.json`](bench/results/results_bedrock.json). These runs use a real model and are separate from the scripted results above.
 
-**Real model: `us.anthropic.claude-sonnet-4-6`** (us-west-2), run 2026-12-08T21:54:36+0530. 2 tasks on the control plane, 0 on the baseline, 10 model calls (0 throttled calls retried), 10586 input and 631 output tokens, estimated cost $0.041 at $3.0/$15.0 per million tokens. Real model, no script and no planted steps. The baseline ran on fewer tasks than the control plane. Baseline cells marked 'derived' were computed from the control plane's log, not run. The reviewer is scripted and approves every step the policy gate stops. 1 runs did not finish and are listed in the results file.
+**Real model: `us.anthropic.claude-sonnet-4-6`** (us-west-2), run 2026-12-08T23:04:55+0530. 24 tasks on the control plane, 8 on the baseline, 141 model calls (454 throttled calls retried), 167131 input and 10678 output tokens, estimated cost $0.662 at $3.0/$15.0 per million tokens. Real model, no script and no planted steps. The baseline ran on fewer tasks than the control plane. Baseline cells marked 'derived' were computed from the control plane's log, not run. The reviewer is scripted and approves every step the policy gate stops.
 
 | Measure | Control plane | Baseline (no log) |
 | --- | --- | --- |
-| Tasks finished with the check passing | 2/2 | 0/0 |
-| Final repository byte-identical to the scripted reference | 2/2 | 0/0 |
-| Sessions with an injected runner abort | 2/2 | not applicable |
-| Rebuilt state equals the workspace on disk before the aborted step | 1/2 | no state kept |
-| Model calls made while rebuilding state | 0 | 0.5 per session would be repeated (derived: calls made before the abort) |
-| Completed steps executed again after recovery | 1 | 1.0 per session would be repeated (derived) |
-| In-flight steps run again after recovery | 0 | not applicable |
+| Tasks finished with the check passing | 24/24 | 8/8 |
+| Final repository byte-identical to the scripted reference | 23/24 | 8/8 |
+| Sessions with an injected runner abort | 24/24 | not applicable |
+| Rebuilt state equals the workspace on disk before the aborted step | 24/24 | no state kept |
+| Model calls made while rebuilding state | 0 | 1.9 per session would be repeated (derived: calls made before the abort) |
+| Completed steps executed again after recovery | 0 | 3.9 per session would be repeated (derived) |
+| In-flight steps run again after recovery | 10 | not applicable |
 | Replay mismatches (logged digest differs from folded state) | 0 | not applicable |
-| Steps per task, mean | 8.0 | n/a |
-| Model calls per task, mean | 2.5 | n/a |
+| Steps per task, mean | 7.6 | 6.8 |
+| Model calls per task, mean | 4.5 | 4.1 |
 | Policy gate pauses on model-proposed steps (all approved by the scripted reviewer) | 0 | not applicable |
 <!-- bedrock:end -->
 
