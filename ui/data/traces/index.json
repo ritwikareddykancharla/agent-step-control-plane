@@ -1,0 +1,30 @@
+[
+ {
+  "name": "edit_after_the_fact",
+  "title": "Wrong file edited; fixed after the run",
+  "file": "traces/edit_after_the_fact.json",
+  "adapter": "converse-tools",
+  "steps": 21
+ },
+ {
+  "name": "reject_at_gate",
+  "title": "Recursive delete stopped before it ran",
+  "file": "traces/reject_at_gate.json",
+  "adapter": "jsonl-events",
+  "steps": 17
+ },
+ {
+  "name": "kill_restart",
+  "title": "Server killed with SIGKILL mid-session",
+  "file": "traces/kill_restart.json",
+  "adapter": "jsonl-events",
+  "steps": 15
+ },
+ {
+  "name": "corruption_repair",
+  "title": "One event record corrupted, then repaired",
+  "file": "traces/corruption_repair.json",
+  "adapter": "converse-tools",
+  "steps": 25
+ }
+]

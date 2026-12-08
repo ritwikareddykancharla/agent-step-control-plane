@@ -148,11 +148,112 @@ folded state with an uninterrupted reference run of the same script.
 ### Results: scripted model (deterministic simulation)
 
 <!-- results:start -->
+Model: **scripted model (deterministic simulation)**. Agent steps come from scripted trajectories replayed by ScriptedClient. No language model was called. Reviewer decisions are scripted too. Timings, recovery results and execution counts are measurements of this code on this machine.
+
+Run 2026-12-08T22:04:48+0530, Python 3.13.15, macOS-26.6.2-arm64-arm-64bit-Mach-O; dataset seed 20261208, 150 tasks (90 clean, 60 with one planted bad step), 7 to 30 steps each; code at commit `5a7ec4a`. Source: [`bench/results/results.json`](bench/results/results.json).
+
+| Measure | Control plane | Baseline (no log, restart to correct) | Note |
+| --- | --- | --- | --- |
+| Final repository correct with no intervention (300 sessions, 120 with a planted bad step) | 180/300 | 180/300 | Same agent, same tools. Logging alone does not fix anything. |
+| Final repository correct after fixing the planted step (120 sessions) | 120/120 at a gate; 120/120 after the fact | 120/120 after a full restart | Resume correctness. |
+| Side-effecting steps before the intervention point executed again | 0 (planted) / 0 (random step) | 234 | Counted from the tool audit file, not from the event log. |
+| Steps run to reach a correct repository, mean per session | 18.28 at a gate; 27.05 after the fact | 36.23 restart at end; 28.47 restart at the bad step | After-the-fact saves 25.3% of steps against a restart at the end and 5.0% against a restart at the bad step. |
+| Extra external effects (publishes beyond the task's own) | 0 at a gate; 0 after the fact | 134 restart at end; 60 restart at the bad step | The control plane gives each publish an idempotency key derived from the step. |
+| State reconstructed exactly after kill -9 (3 kills, 80 sessions) | 240/240 checks; 80/80 finished identical to an uninterrupted run | 0 (no persisted state; every running session is lost) | Replay completeness. Baseline value follows from its design, it was not measured. |
+| State reconstructed exactly after an in-process crash (450 sessions, 3 crash points) | 450/450 | 0 (no persisted state) | Crash after intent, after effect, after result. |
+| Completed steps executed again after a crash or kill | 0 (in-flight steps run again: 154) | all of them (restart from the first step) | An in-flight step had started but had no logged result; its workspace effect is discarded before it runs again. |
+| Corrupted event record detected (150 sessions, one record each) | 150/150; 144 repaired to a correct repository, 6 unrecoverable | not applicable (no log) | Unrecoverable = the first record was the one damaged. |
+| Steps opened to find the planted bad step, mean | 1.2 with the suspect ranking; 10.52 reading the log in order | 18.28 steps re-run to observe them | Ranking put the planted step first in 96/120 sessions. |
+| Time per step, median | 2.268 ms | 0.929 ms | Cost of the log: 3.17 events and about 2248 bytes per step. |
+
+### State reconstruction time by session length
+
+| Steps | Log records | Adapter | Total ms | Verify + load | Fold | Write files | Restore agent |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 12 | 36 | converse-tools | 3.721 | 0.145 | 0.096 | 3.469 | 0.022 |
+| 12 | 36 | jsonl-events | 3.235 | 0.141 | 0.093 | 2.953 | 0.019 |
+| 51 | 153 | converse-tools | 4.924 | 0.553 | 0.373 | 3.921 | 0.064 |
+| 51 | 153 | jsonl-events | 4.119 | 0.517 | 0.364 | 3.148 | 0.057 |
+| 102 | 306 | converse-tools | 5.136 | 1.071 | 0.713 | 3.083 | 0.212 |
+| 102 | 306 | jsonl-events | 5.683 | 1.077 | 0.708 | 3.451 | 0.112 |
+| 501 | 1503 | converse-tools | 12.896 | 5.278 | 3.53 | 3.127 | 0.662 |
+| 501 | 1503 | jsonl-events | 12.347 | 4.911 | 3.502 | 3.089 | 0.586 |
+| 1002 | 3006 | converse-tools | 23.472 | 10.449 | 7.395 | 3.49 | 1.608 |
+| 1002 | 3006 | jsonl-events | 22.166 | 10.26 | 7.295 | 3.439 | 1.206 |
+| 2502 | 7506 | converse-tools | 59.317 | 30.873 | 20.133 | 3.568 | 3.62 |
+| 2502 | 7506 | jsonl-events | 60.903 | 31.864 | 20.517 | 3.647 | 4.476 |
+| 5001 | 15003 | converse-tools | 115.572 | 59.054 | 39.361 | 3.9 | 8.905 |
+| 5001 | 15003 | jsonl-events | 122.827 | 63.854 | 40.229 | 3.691 | 7.627 |
+
+Median of 7 reconstructions. Median of repeated reconstructions of a finished session: verify the hash chain, fold the events, write the workspace to disk, restore the agent backend. No tool runs.
+
+### Injected failures
+
+| Failure | Sessions | State rebuilt exactly | Final repo correct | In-flight steps run again | Completed steps run again | Extra external effects |
+| --- | --- | --- | --- | --- | --- | --- |
+| Runner aborted `after_intent` | 150 | 150/150 | 150/150 | 0 | 0 | 0 |
+| Runner aborted `after_effect` | 150 | 150/150 | 150/150 | 150 | 0 | 0 |
+| Runner aborted `after_result` | 150 | 150/150 | 150/150 | 0 | 0 | 0 |
+| Server killed with SIGKILL (3 kills) | 80 | 240/240 checks | 80/80 | 4 | 0 | 0 |
+
+Kill -9: 79 session-kills hit a running session; 80/80 sessions finished with the same steps and repository as an uninterrupted run; server restart to healthy took a median of 783.6 ms (includes Python start-up). The kill times are random, so these counts vary between runs.
+
+| Corruption type | Sessions | Detected |
+| --- | --- | --- |
+| payload_value_changed | 30 | 30 |
+| payload_not_json | 30 | 30 |
+| row_deleted | 30 | 30 |
+| type_changed | 30 | 30 |
+| hash_overwritten | 30 | 30 |
+
+Corruption: 150/150 detected, 150 at the exact record. Valid prefix rebuilt exactly in 144 sessions; 144 repaired and finished with the expected repository; 6 unrecoverable (first record damaged). After repair a mean of 9.53 steps were kept from the log and 8.12 ran again.
+
+### Locating the planted bad step
+
+| Kind | Sessions | Ranked first | Ranked in top 3 | Steps opened with ranking (mean) | Steps opened reading in order (mean) | Steps re-run with no log (mean) |
+| --- | --- | --- | --- | --- | --- | --- |
+| wrong_file | 40 | 34 | 40 | 1.15 | 9.35 | 16.95 |
+| destructive | 40 | 32 | 40 | 1.2 | 10.25 | 19.7 |
+| wrong_args | 40 | 30 | 40 | 1.25 | 11.95 | 18.2 |
+| all | 120 | 96 | 120 | 1.2 | 10.52 | 18.28 |
+
+Computing the ranking took a median of 0.0449 ms. That is machine time; the time a person needs to read a step was not measured. Mean rank by variant: bad_path 1.2, destructive 1.2, mv_wrong_destination 1.0, rm_wrong_file 1.2, wrong_file 1.15, wrong_value 1.6.
+
+### Other scenarios
+
+| Scenario | Result |
+| --- | --- |
+| Two adapters, same tasks | 150/150 identical step sequences; 150/150 both reach the expected repository |
+| Stop at a random step, approve from a new manager, continue | 150/150 correct; 0 duplicate executions |
+| Rewind a finished session to a random step and resume | 79/150 correct; 0 steps before the point executed again; 1179 steps replayed from the log; 0 extra external effects |
+| Policy gate only (no knowledge of planted positions) | 38/60 planted steps stopped before running; 57 pauses on steps that were fine out of 1757 actions; 128/150 tasks end correct |
+| Scripted transient model errors at 20% | 477 errors injected; 150/150 sessions completed correctly |
+| Load: 120 sessions, 16 concurrent clients, one SSE reader each | 120/120 correct with an ordered stream; 255.3 steps/s; SSE lag p50 27.0 ms, p95 52.4 ms, max 611.6 ms |
+| Cost of logging | 2.268 ms per step against 0.929 ms for the baseline (median); 3.17 log records and about 2248 bytes per step |
+
+The rules and the dataset were written together; this shows what the rules cover, not how they would do on real agent traffic.
 <!-- results:end -->
 
 ### Results: real model on Amazon Bedrock (subset)
 
 <!-- bedrock:start -->
+Source: [`bench/results/results_bedrock.json`](bench/results/results_bedrock.json). These runs use a real model and are separate from the scripted results above.
+
+**Real model: `us.anthropic.claude-sonnet-4-6`** (us-west-2), run 2026-12-08T21:54:36+0530. 2 tasks on the control plane, 0 on the baseline, 10 model calls (0 throttled calls retried), 10586 input and 631 output tokens, estimated cost $0.041 at $3.0/$15.0 per million tokens. Real model, no script and no planted steps. The baseline ran on fewer tasks than the control plane. Baseline cells marked 'derived' were computed from the control plane's log, not run. The reviewer is scripted and approves every step the policy gate stops. 1 runs did not finish and are listed in the results file.
+
+| Measure | Control plane | Baseline (no log) |
+| --- | --- | --- |
+| Tasks finished with the check passing | 2/2 | 0/0 |
+| Final repository byte-identical to the scripted reference | 2/2 | 0/0 |
+| Sessions with an injected runner abort | 2/2 | not applicable |
+| Rebuilt state equals the workspace on disk before the aborted step | 1/2 | no state kept |
+| Model calls made while rebuilding state | 0 | 0.5 per session would be repeated (derived: calls made before the abort) |
+| Completed steps executed again after recovery | 1 | 1.0 per session would be repeated (derived) |
+| In-flight steps run again after recovery | 0 | not applicable |
+| Replay mismatches (logged digest differs from folded state) | 0 | not applicable |
+| Steps per task, mean | 8.0 | n/a |
+| Model calls per task, mean | 2.5 | n/a |
+| Policy gate pauses on model-proposed steps (all approved by the scripted reviewer) | 0 | not applicable |
 <!-- bedrock:end -->
 
 To reproduce: `AWS_PROFILE=<profile> bench/run_bedrock.sh --tasks 24 --baseline-tasks 8`. The profile, region

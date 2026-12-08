@@ -1,6 +1,6 @@
 .venv
 .git
-data
+/data
 bench/.work
 **/__pycache__
 .pytest_cache

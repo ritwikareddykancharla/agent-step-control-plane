@@ -11,7 +11,8 @@
 <link rel="stylesheet" href="styles.css">
 <script>
   (function () {
-    var t = localStorage.getItem("ascp-theme");
+    var t = new URLSearchParams(location.search).get("theme") || localStorage.getItem("ascp-theme");
+    if (t !== "dark" && t !== "light") t = null;
     if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
     document.documentElement.dataset.theme = t;
   })();

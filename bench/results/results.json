@@ -1,6 +1,6 @@
 {
  "meta": {
-  "generated_at": "2026-12-08T21:49:37+0530",
+  "generated_at": "2026-12-08T22:04:48+0530",
   "model": "scripted model (deterministic simulation)",
   "model_note": "Agent steps come from scripted trajectories replayed by ScriptedClient. No language model was called. Reviewer decisions are scripted too. Timings, recovery results and execution counts are measurements of this code on this machine.",
   "dataset": {
@@ -22,10 +22,19 @@
   "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
   "machine": "arm64",
   "sqlite_synchronous": "NORMAL (WAL)",
-  "code_commit": null,
+  "code_commit": "5a7ec4a",
   "scenario_seconds": {
-   "kill_restart": 17.5,
-   "corruption": 13.3
+   "adapter_equivalence": 13.3,
+   "unattended": 19.3,
+   "planted_fixes": 20.5,
+   "random_intervention": 8.9,
+   "policy_gate": 10.0,
+   "transient_errors": 7.8,
+   "crash_points": 23.7,
+   "kill_restart": 10.6,
+   "corruption": 7.0,
+   "reconstruction_scaling": 21.7,
+   "load": 9.2
   }
  },
  "summary": [
@@ -73,7 +82,7 @@
   },
   {
    "metric": "Completed steps executed again after a crash or kill",
-   "control_plane": "0 (in-flight steps run again: 159)",
+   "control_plane": "0 (in-flight steps run again: 154)",
    "baseline": "all of them (restart from the first step)",
    "note": "An in-flight step had started but had no logged result; its workspace effect is discarded before it runs again."
   },
@@ -91,9 +100,9 @@
   },
   {
    "metric": "Time per step, median",
-   "control_plane": "2.072 ms",
-   "baseline": "0.897 ms",
-   "note": "Cost of the log: 3.17 events and about 2226 bytes per step."
+   "control_plane": "2.268 ms",
+   "baseline": "0.929 ms",
+   "note": "Cost of the log: 3.17 events and about 2248 bytes per step."
   }
  ],
  "scenarios": {
@@ -114,20 +123,20 @@
    "baseline_correct_final_repo": 180,
    "control_plane_ms_per_step": {
     "n": 300,
-    "mean": 2.287,
-    "p50": 2.072,
-    "p95": 3.684,
-    "max": 6.619
+    "mean": 2.331,
+    "p50": 2.268,
+    "p95": 3.807,
+    "max": 7.217
    },
    "baseline_ms_per_step": {
     "n": 300,
-    "mean": 0.975,
-    "p50": 0.897,
-    "p95": 1.574,
-    "max": 3.234
+    "mean": 1.009,
+    "p50": 0.929,
+    "p95": 1.619,
+    "max": 8.318
    },
    "events_per_step": 3.17,
-   "log_bytes_per_step": 2226,
+   "log_bytes_per_step": 2248,
    "note": "Without intervention both runs end in the same state; the control plane adds logging cost."
   },
   "planted_fixes": {
@@ -208,10 +217,10 @@
      },
      "ranking_compute_ms": {
       "n": 40,
-      "mean": 0.0528,
-      "p50": 0.0534,
-      "p95": 0.0723,
-      "max": 0.1082
+      "mean": 0.0466,
+      "p50": 0.0426,
+      "p95": 0.0763,
+      "max": 0.1279
      }
     },
     "destructive": {
@@ -242,10 +251,10 @@
      },
      "ranking_compute_ms": {
       "n": 40,
-      "mean": 0.0603,
-      "p50": 0.0584,
-      "p95": 0.0846,
-      "max": 0.1096
+      "mean": 0.0526,
+      "p50": 0.0496,
+      "p95": 0.0769,
+      "max": 0.1262
      }
     },
     "wrong_args": {
@@ -276,10 +285,10 @@
      },
      "ranking_compute_ms": {
       "n": 40,
-      "mean": 0.0576,
-      "p50": 0.0538,
-      "p95": 0.1005,
-      "max": 0.1023
+      "mean": 0.0497,
+      "p50": 0.0441,
+      "p95": 0.0806,
+      "max": 0.174
      }
     },
     "all": {
@@ -310,10 +319,10 @@
      },
      "ranking_compute_ms": {
       "n": 120,
-      "mean": 0.0569,
-      "p50": 0.0553,
-      "p95": 0.0906,
-      "max": 0.1096
+      "mean": 0.0496,
+      "p50": 0.0449,
+      "p95": 0.0782,
+      "max": 0.174
      }
     },
     "rank_by_variant": {
@@ -453,49 +462,49 @@
    "completed": 80,
    "correct_final_repo": 80,
    "identical_to_uninterrupted_run": 80,
-   "extra_executions": 9,
-   "inflight_steps_rerun": 9,
+   "extra_executions": 4,
+   "inflight_steps_rerun": 4,
    "completed_steps_reexecuted": 0,
    "extra_external_effects": 0,
-   "recovered_events": 69,
+   "recovered_events": 79,
    "rounds": [
+    {
+     "sessions": 80,
+     "running_at_kill": 36,
+     "inflight_at_kill": 3,
+     "reconstructed_exactly": 80,
+     "integrity_failures": 0,
+     "restart_to_healthy_ms": 1047.5,
+     "sessions_resumed_by_server": 36
+    },
     {
      "sessions": 80,
      "running_at_kill": 27,
      "inflight_at_kill": 1,
      "reconstructed_exactly": 80,
      "integrity_failures": 0,
-     "restart_to_healthy_ms": 1012.2,
+     "restart_to_healthy_ms": 783.6,
      "sessions_resumed_by_server": 27
     },
     {
      "sessions": 80,
-     "running_at_kill": 23,
-     "inflight_at_kill": 4,
+     "running_at_kill": 16,
+     "inflight_at_kill": 0,
      "reconstructed_exactly": 80,
      "integrity_failures": 0,
-     "restart_to_healthy_ms": 931.3,
-     "sessions_resumed_by_server": 23
-    },
-    {
-     "sessions": 80,
-     "running_at_kill": 19,
-     "inflight_at_kill": 4,
-     "reconstructed_exactly": 80,
-     "integrity_failures": 0,
-     "restart_to_healthy_ms": 828.1,
-     "sessions_resumed_by_server": 19
+     "restart_to_healthy_ms": 575.5,
+     "sessions_resumed_by_server": 16
     }
    ],
    "reconstructed_exactly_total": 240,
    "reconstruction_checks_total": 240,
-   "running_at_kill_total": 69,
+   "running_at_kill_total": 79,
    "restart_to_healthy_ms": {
     "n": 3,
-    "mean": 923.9,
-    "p50": 931.3,
-    "p95": 1004.1,
-    "max": 1012.2
+    "mean": 802.2,
+    "p50": 783.6,
+    "p95": 1021.1,
+    "max": 1047.5
    },
    "note": "Reference = an uninterrupted run of the same script. 'restart_to_healthy' includes Python start-up and importing the application."
   },
@@ -545,10 +554,10 @@
    },
    "detection_ms": {
     "n": 150,
-    "mean": 0.486,
-    "p50": 0.375,
-    "p95": 1.122,
-    "max": 5.11
+    "mean": 0.241,
+    "p50": 0.225,
+    "p95": 0.401,
+    "max": 0.92
    },
    "note": "One record per session is damaged at a random position. Repair truncates the log at the damaged record and the session continues from the valid prefix. If the first record (which holds the initial repository) is damaged the session cannot be rebuilt."
   },
@@ -559,169 +568,169 @@
      "steps": 12,
      "events": 36,
      "adapter": "converse-tools",
-     "load_verify_ms": 0.152,
-     "fold_ms": 0.095,
-     "materialize_ms": 4.383,
-     "adapter_restore_ms": 0.024,
-     "total_ms": 4.637,
-     "us_per_event": 128.8,
-     "original_run_ms": 15.7
+     "load_verify_ms": 0.145,
+     "fold_ms": 0.096,
+     "materialize_ms": 3.469,
+     "adapter_restore_ms": 0.022,
+     "total_ms": 3.721,
+     "us_per_event": 103.4,
+     "original_run_ms": 14.0
     },
     {
      "steps": 12,
      "events": 36,
      "adapter": "jsonl-events",
-     "load_verify_ms": 0.138,
-     "fold_ms": 0.092,
-     "materialize_ms": 2.877,
-     "adapter_restore_ms": 0.015,
-     "total_ms": 3.121,
-     "us_per_event": 86.7,
-     "original_run_ms": 15.5
+     "load_verify_ms": 0.141,
+     "fold_ms": 0.093,
+     "materialize_ms": 2.953,
+     "adapter_restore_ms": 0.019,
+     "total_ms": 3.235,
+     "us_per_event": 89.9,
+     "original_run_ms": 13.0
     },
     {
      "steps": 51,
      "events": 153,
      "adapter": "converse-tools",
-     "load_verify_ms": 0.539,
+     "load_verify_ms": 0.553,
+     "fold_ms": 0.373,
+     "materialize_ms": 3.921,
+     "adapter_restore_ms": 0.064,
+     "total_ms": 4.924,
+     "us_per_event": 32.2,
+     "original_run_ms": 51.1
+    },
+    {
+     "steps": 51,
+     "events": 153,
+     "adapter": "jsonl-events",
+     "load_verify_ms": 0.517,
      "fold_ms": 0.364,
-     "materialize_ms": 3.07,
-     "adapter_restore_ms": 0.083,
-     "total_ms": 4.208,
-     "us_per_event": 27.5,
-     "original_run_ms": 59.3
-    },
-    {
-     "steps": 51,
-     "events": 153,
-     "adapter": "jsonl-events",
-     "load_verify_ms": 0.54,
-     "fold_ms": 0.414,
-     "materialize_ms": 3.643,
-     "adapter_restore_ms": 0.067,
-     "total_ms": 4.727,
-     "us_per_event": 30.9,
-     "original_run_ms": 61.8
+     "materialize_ms": 3.148,
+     "adapter_restore_ms": 0.057,
+     "total_ms": 4.119,
+     "us_per_event": 26.9,
+     "original_run_ms": 54.2
     },
     {
      "steps": 102,
      "events": 306,
      "adapter": "converse-tools",
-     "load_verify_ms": 1.013,
-     "fold_ms": 0.695,
-     "materialize_ms": 3.208,
-     "adapter_restore_ms": 0.254,
-     "total_ms": 5.131,
+     "load_verify_ms": 1.071,
+     "fold_ms": 0.713,
+     "materialize_ms": 3.083,
+     "adapter_restore_ms": 0.212,
+     "total_ms": 5.136,
      "us_per_event": 16.8,
-     "original_run_ms": 165.8
+     "original_run_ms": 97.1
     },
     {
      "steps": 102,
      "events": 306,
      "adapter": "jsonl-events",
-     "load_verify_ms": 1.08,
-     "fold_ms": 0.712,
-     "materialize_ms": 3.765,
-     "adapter_restore_ms": 0.115,
-     "total_ms": 5.659,
-     "us_per_event": 18.5,
-     "original_run_ms": 156.6
+     "load_verify_ms": 1.077,
+     "fold_ms": 0.708,
+     "materialize_ms": 3.451,
+     "adapter_restore_ms": 0.112,
+     "total_ms": 5.683,
+     "us_per_event": 18.6,
+     "original_run_ms": 109.1
     },
     {
      "steps": 501,
      "events": 1503,
      "adapter": "converse-tools",
-     "load_verify_ms": 5.185,
-     "fold_ms": 3.468,
-     "materialize_ms": 3.173,
-     "adapter_restore_ms": 0.619,
-     "total_ms": 13.06,
-     "us_per_event": 8.7,
-     "original_run_ms": 532.1
+     "load_verify_ms": 5.278,
+     "fold_ms": 3.53,
+     "materialize_ms": 3.127,
+     "adapter_restore_ms": 0.662,
+     "total_ms": 12.896,
+     "us_per_event": 8.6,
+     "original_run_ms": 487.8
     },
     {
      "steps": 501,
      "events": 1503,
      "adapter": "jsonl-events",
-     "load_verify_ms": 5.101,
-     "fold_ms": 3.495,
-     "materialize_ms": 3.2,
-     "adapter_restore_ms": 0.523,
-     "total_ms": 12.319,
+     "load_verify_ms": 4.911,
+     "fold_ms": 3.502,
+     "materialize_ms": 3.089,
+     "adapter_restore_ms": 0.586,
+     "total_ms": 12.347,
      "us_per_event": 8.2,
-     "original_run_ms": 1513.5
+     "original_run_ms": 514.2
     },
     {
      "steps": 1002,
      "events": 3006,
      "adapter": "converse-tools",
-     "load_verify_ms": 15.873,
-     "fold_ms": 10.817,
-     "materialize_ms": 5.028,
-     "adapter_restore_ms": 2.41,
-     "total_ms": 39.584,
-     "us_per_event": 13.2,
-     "original_run_ms": 1229.1
+     "load_verify_ms": 10.449,
+     "fold_ms": 7.395,
+     "materialize_ms": 3.49,
+     "adapter_restore_ms": 1.608,
+     "total_ms": 23.472,
+     "us_per_event": 7.8,
+     "original_run_ms": 961.7
     },
     {
      "steps": 1002,
      "events": 3006,
      "adapter": "jsonl-events",
-     "load_verify_ms": 18.991,
-     "fold_ms": 13.502,
-     "materialize_ms": 6.74,
-     "adapter_restore_ms": 1.801,
-     "total_ms": 41.981,
-     "us_per_event": 14.0,
-     "original_run_ms": 6511.9
+     "load_verify_ms": 10.26,
+     "fold_ms": 7.295,
+     "materialize_ms": 3.439,
+     "adapter_restore_ms": 1.206,
+     "total_ms": 22.166,
+     "us_per_event": 7.4,
+     "original_run_ms": 1015.2
     },
     {
      "steps": 2502,
      "events": 7506,
      "adapter": "converse-tools",
-     "load_verify_ms": 57.403,
-     "fold_ms": 35.222,
-     "materialize_ms": 7.323,
-     "adapter_restore_ms": 9.15,
-     "total_ms": 118.322,
-     "us_per_event": 15.8,
-     "original_run_ms": 5088.7
+     "load_verify_ms": 30.873,
+     "fold_ms": 20.133,
+     "materialize_ms": 3.568,
+     "adapter_restore_ms": 3.62,
+     "total_ms": 59.317,
+     "us_per_event": 7.9,
+     "original_run_ms": 2363.9
     },
     {
      "steps": 2502,
      "events": 7506,
      "adapter": "jsonl-events",
-     "load_verify_ms": 50.387,
-     "fold_ms": 33.702,
-     "materialize_ms": 6.774,
-     "adapter_restore_ms": 5.908,
-     "total_ms": 99.173,
-     "us_per_event": 13.2,
-     "original_run_ms": 43248.8
+     "load_verify_ms": 31.864,
+     "fold_ms": 20.517,
+     "materialize_ms": 3.647,
+     "adapter_restore_ms": 4.476,
+     "total_ms": 60.903,
+     "us_per_event": 8.1,
+     "original_run_ms": 2502.6
     },
     {
      "steps": 5001,
      "events": 15003,
      "adapter": "converse-tools",
-     "load_verify_ms": 113.616,
-     "fold_ms": 67.243,
-     "materialize_ms": 6.615,
-     "adapter_restore_ms": 17.035,
-     "total_ms": 209.839,
-     "us_per_event": 14.0,
-     "original_run_ms": 9784.0
+     "load_verify_ms": 59.054,
+     "fold_ms": 39.361,
+     "materialize_ms": 3.9,
+     "adapter_restore_ms": 8.905,
+     "total_ms": 115.572,
+     "us_per_event": 7.7,
+     "original_run_ms": 4814.5
     },
     {
      "steps": 5001,
      "events": 15003,
      "adapter": "jsonl-events",
-     "load_verify_ms": 78.53,
-     "fold_ms": 49.326,
-     "materialize_ms": 5.88,
-     "adapter_restore_ms": 8.411,
-     "total_ms": 149.705,
-     "us_per_event": 10.0,
-     "original_run_ms": 166965.9
+     "load_verify_ms": 63.854,
+     "fold_ms": 40.229,
+     "materialize_ms": 3.691,
+     "adapter_restore_ms": 7.627,
+     "total_ms": 122.827,
+     "us_per_event": 8.2,
+     "original_run_ms": 4634.4
     }
    ],
    "note": "Median of repeated reconstructions of a finished session: verify the hash chain, fold the events, write the workspace to disk, restore the agent backend. No tool runs."
@@ -729,24 +738,24 @@
   "load": {
    "sessions": 120,
    "concurrent_clients": 16,
-   "wall_s": 10.14,
+   "wall_s": 8.27,
    "sessions_completed_with_expected_repo_and_ordered_stream": 120,
    "events_streamed": 6687,
    "steps": 2112,
-   "steps_per_s": 208.3,
-   "events_per_s": 659.6,
+   "steps_per_s": 255.3,
+   "events_per_s": 808.4,
    "create_session_ms": {
     "n": 120,
-    "mean": 131.2,
-    "p50": 37.07,
-    "p95": 697.86,
-    "max": 1432.39
+    "mean": 61.93,
+    "p50": 23.6,
+    "p95": 186.52,
+    "max": 625.01
    },
    "sse_delivery_lag_ms": {
-    "p50": 27.7,
-    "p95": 54.8,
-    "p99": 72.0,
-    "max": 983.4
+    "p50": 27.0,
+    "p95": 52.4,
+    "p99": 56.9,
+    "max": 611.6
    },
    "note": "Each client creates a session and reads its whole SSE stream. Tasks run as scripted with no delay between steps. The stream polls SQLite every 50 ms, which bounds the delivery lag."
   }

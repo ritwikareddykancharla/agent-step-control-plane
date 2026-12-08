@@ -1,0 +1,763 @@
+{
+ "meta": {
+  "generated_at": "2026-12-08T22:04:48+0530",
+  "model": "scripted model (deterministic simulation)",
+  "model_note": "Agent steps come from scripted trajectories replayed by ScriptedClient. No language model was called. Reviewer decisions are scripted too. Timings, recovery results and execution counts are measurements of this code on this machine.",
+  "dataset": {
+   "by_kind": {
+    "clean": 90,
+    "destructive": 20,
+    "wrong_args": 20,
+    "wrong_file": 20
+   },
+   "max_steps": 30,
+   "mean_steps": 17.61,
+   "min_steps": 7,
+   "seed": 20261208,
+   "sha256": "4dfe68a4ab54abb4ff1fb1506a0874f38cf663dd7de3856ff147bff0bbd68758",
+   "tasks": 150
+  },
+  "seed": 20261208,
+  "python": "3.13.15",
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "sqlite_synchronous": "NORMAL (WAL)",
+  "code_commit": "5a7ec4a",
+  "scenario_seconds": {
+   "adapter_equivalence": 13.3,
+   "unattended": 19.3,
+   "planted_fixes": 20.5,
+   "random_intervention": 8.9,
+   "policy_gate": 10.0,
+   "transient_errors": 7.8,
+   "crash_points": 23.7,
+   "kill_restart": 10.6,
+   "corruption": 7.0,
+   "reconstruction_scaling": 21.7,
+   "load": 9.2
+  }
+ },
+ "summary": [
+  {
+   "metric": "Final repository correct with no intervention (300 sessions, 120 with a planted bad step)",
+   "control_plane": "180/300",
+   "baseline": "180/300",
+   "note": "Same agent, same tools. Logging alone does not fix anything."
+  },
+  {
+   "metric": "Final repository correct after fixing the planted step (120 sessions)",
+   "control_plane": "120/120 at a gate; 120/120 after the fact",
+   "baseline": "120/120 after a full restart",
+   "note": "Resume correctness."
+  },
+  {
+   "metric": "Side-effecting steps before the intervention point executed again",
+   "control_plane": "0 (planted) / 0 (random step)",
+   "baseline": "234",
+   "note": "Counted from the tool audit file, not from the event log."
+  },
+  {
+   "metric": "Steps run to reach a correct repository, mean per session",
+   "control_plane": "18.28 at a gate; 27.05 after the fact",
+   "baseline": "36.23 restart at end; 28.47 restart at the bad step",
+   "note": "After-the-fact saves 25.3% of steps against a restart at the end and 5.0% against a restart at the bad step."
+  },
+  {
+   "metric": "Extra external effects (publishes beyond the task's own)",
+   "control_plane": "0 at a gate; 0 after the fact",
+   "baseline": "134 restart at end; 60 restart at the bad step",
+   "note": "The control plane gives each publish an idempotency key derived from the step."
+  },
+  {
+   "metric": "State reconstructed exactly after kill -9 (3 kills, 80 sessions)",
+   "control_plane": "240/240 checks; 80/80 finished identical to an uninterrupted run",
+   "baseline": "0 (no persisted state; every running session is lost)",
+   "note": "Replay completeness. Baseline value follows from its design, it was not measured."
+  },
+  {
+   "metric": "State reconstructed exactly after an in-process crash (450 sessions, 3 crash points)",
+   "control_plane": "450/450",
+   "baseline": "0 (no persisted state)",
+   "note": "Crash after intent, after effect, after result."
+  },
+  {
+   "metric": "Completed steps executed again after a crash or kill",
+   "control_plane": "0 (in-flight steps run again: 154)",
+   "baseline": "all of them (restart from the first step)",
+   "note": "An in-flight step had started but had no logged result; its workspace effect is discarded before it runs again."
+  },
+  {
+   "metric": "Corrupted event record detected (150 sessions, one record each)",
+   "control_plane": "150/150; 144 repaired to a correct repository, 6 unrecoverable",
+   "baseline": "not applicable (no log)",
+   "note": "Unrecoverable = the first record was the one damaged."
+  },
+  {
+   "metric": "Steps opened to find the planted bad step, mean",
+   "control_plane": "1.2 with the suspect ranking; 10.52 reading the log in order",
+   "baseline": "18.28 steps re-run to observe them",
+   "note": "Ranking put the planted step first in 96/120 sessions."
+  },
+  {
+   "metric": "Time per step, median",
+   "control_plane": "2.268 ms",
+   "baseline": "0.929 ms",
+   "note": "Cost of the log: 3.17 events and about 2248 bytes per step."
+  }
+ ],
+ "scenarios": {
+  "adapter_equivalence": {
+   "tasks": 150,
+   "adapters": [
+    "converse-tools",
+    "jsonl-events"
+   ],
+   "identical_normalised_step_sequences": 150,
+   "identical_final_repository": 150,
+   "both_match_expected_repository": 150
+  },
+  "unattended": {
+   "sessions": 300,
+   "planted_tasks": 60,
+   "control_plane_correct_final_repo": 180,
+   "baseline_correct_final_repo": 180,
+   "control_plane_ms_per_step": {
+    "n": 300,
+    "mean": 2.331,
+    "p50": 2.268,
+    "p95": 3.807,
+    "max": 7.217
+   },
+   "baseline_ms_per_step": {
+    "n": 300,
+    "mean": 1.009,
+    "p50": 0.929,
+    "p95": 1.619,
+    "max": 8.318
+   },
+   "events_per_step": 3.17,
+   "log_bytes_per_step": 2248,
+   "note": "Without intervention both runs end in the same state; the control plane adds logging cost."
+  },
+  "planted_fixes": {
+   "gate": {
+    "sessions": 120,
+    "correct_final_repo": 120,
+    "steps_run_total": 2194,
+    "steps_run_mean": 18.28,
+    "prefix_side_effects_reexecuted": 0,
+    "prefix_steps_reexecuted": 0,
+    "extra_external_effects": 0,
+    "stopped_before_execution": 120,
+    "duplicate_executions": 0,
+    "rejected_steps_executed": 0,
+    "steps_saved_vs_baseline_restart_at_end": 2154,
+    "steps_saved_pct_vs_baseline_restart_at_end": 49.5,
+    "steps_saved_vs_baseline_restart_at_bad_step": 1222,
+    "steps_saved_pct_vs_baseline_restart_at_bad_step": 35.8
+   },
+   "after_the_fact": {
+    "sessions": 120,
+    "correct_final_repo": 120,
+    "steps_run_total": 3246,
+    "steps_run_mean": 27.05,
+    "prefix_side_effects_reexecuted": 0,
+    "prefix_steps_reexecuted": 0,
+    "extra_external_effects": 0,
+    "steps_replayed_from_log": 1142,
+    "steps_saved_vs_baseline_restart_at_end": 1102,
+    "steps_saved_pct_vs_baseline_restart_at_end": 25.3,
+    "steps_saved_vs_baseline_restart_at_bad_step": 170,
+    "steps_saved_pct_vs_baseline_restart_at_bad_step": 5.0
+   },
+   "baseline_restart_at_end": {
+    "sessions": 120,
+    "correct_final_repo": 120,
+    "steps_run_total": 4348,
+    "steps_run_mean": 36.23,
+    "prefix_side_effects_reexecuted": 234,
+    "prefix_steps_reexecuted": 1142,
+    "extra_external_effects": 134
+   },
+   "baseline_restart_at_bad_step": {
+    "sessions": 120,
+    "correct_final_repo": 120,
+    "steps_run_total": 3416,
+    "steps_run_mean": 28.47,
+    "prefix_side_effects_reexecuted": 234,
+    "prefix_steps_reexecuted": 1142,
+    "extra_external_effects": 60
+   },
+   "locate": {
+    "wrong_file": {
+     "sessions": 40,
+     "found_in_ranking": 40,
+     "rank_1": 34,
+     "rank_le_3": 40,
+     "steps_opened_with_ranking": {
+      "n": 40,
+      "mean": 1.15,
+      "p50": 1.0,
+      "p95": 2.0,
+      "max": 2.0
+     },
+     "steps_opened_reading_log_in_order": {
+      "n": 40,
+      "mean": 9.35,
+      "p50": 6.0,
+      "p95": 20.25,
+      "max": 25.0
+     },
+     "steps_rerun_without_log": {
+      "n": 40,
+      "mean": 16.95,
+      "p50": 17.5,
+      "p95": 28.0,
+      "max": 28.0
+     },
+     "ranking_compute_ms": {
+      "n": 40,
+      "mean": 0.0466,
+      "p50": 0.0426,
+      "p95": 0.0763,
+      "max": 0.1279
+     }
+    },
+    "destructive": {
+     "sessions": 40,
+     "found_in_ranking": 40,
+     "rank_1": 32,
+     "rank_le_3": 40,
+     "steps_opened_with_ranking": {
+      "n": 40,
+      "mean": 1.2,
+      "p50": 1.0,
+      "p95": 2.0,
+      "max": 2.0
+     },
+     "steps_opened_reading_log_in_order": {
+      "n": 40,
+      "mean": 10.25,
+      "p50": 7.5,
+      "p95": 22.05,
+      "max": 23.0
+     },
+     "steps_rerun_without_log": {
+      "n": 40,
+      "mean": 19.7,
+      "p50": 19.5,
+      "p95": 28.0,
+      "max": 28.0
+     },
+     "ranking_compute_ms": {
+      "n": 40,
+      "mean": 0.0526,
+      "p50": 0.0496,
+      "p95": 0.0769,
+      "max": 0.1262
+     }
+    },
+    "wrong_args": {
+     "sessions": 40,
+     "found_in_ranking": 40,
+     "rank_1": 30,
+     "rank_le_3": 40,
+     "steps_opened_with_ranking": {
+      "n": 40,
+      "mean": 1.25,
+      "p50": 1.0,
+      "p95": 2.0,
+      "max": 2.0
+     },
+     "steps_opened_reading_log_in_order": {
+      "n": 40,
+      "mean": 11.95,
+      "p50": 11.5,
+      "p95": 25.1,
+      "max": 27.0
+     },
+     "steps_rerun_without_log": {
+      "n": 40,
+      "mean": 18.2,
+      "p50": 18.5,
+      "p95": 28.1,
+      "max": 30.0
+     },
+     "ranking_compute_ms": {
+      "n": 40,
+      "mean": 0.0497,
+      "p50": 0.0441,
+      "p95": 0.0806,
+      "max": 0.174
+     }
+    },
+    "all": {
+     "sessions": 120,
+     "found_in_ranking": 120,
+     "rank_1": 96,
+     "rank_le_3": 120,
+     "steps_opened_with_ranking": {
+      "n": 120,
+      "mean": 1.2,
+      "p50": 1.0,
+      "p95": 2.0,
+      "max": 2.0
+     },
+     "steps_opened_reading_log_in_order": {
+      "n": 120,
+      "mean": 10.52,
+      "p50": 8.0,
+      "p95": 23.1,
+      "max": 27.0
+     },
+     "steps_rerun_without_log": {
+      "n": 120,
+      "mean": 18.28,
+      "p50": 18.0,
+      "p95": 28.0,
+      "max": 30.0
+     },
+     "ranking_compute_ms": {
+      "n": 120,
+      "mean": 0.0496,
+      "p50": 0.0449,
+      "p95": 0.0782,
+      "max": 0.174
+     }
+    },
+    "rank_by_variant": {
+     "bad_path": {
+      "n": 10,
+      "mean_rank": 1.2,
+      "rank_1": 8
+     },
+     "destructive": {
+      "n": 40,
+      "mean_rank": 1.2,
+      "rank_1": 32
+     },
+     "mv_wrong_destination": {
+      "n": 10,
+      "mean_rank": 1.0,
+      "rank_1": 10
+     },
+     "rm_wrong_file": {
+      "n": 10,
+      "mean_rank": 1.2,
+      "rank_1": 8
+     },
+     "wrong_file": {
+      "n": 40,
+      "mean_rank": 1.15,
+      "rank_1": 34
+     },
+     "wrong_value": {
+      "n": 10,
+      "mean_rank": 1.6,
+      "rank_1": 4
+     }
+    }
+   },
+   "planted_sessions": 120,
+   "reviewer": "scripted reviewer that knows the planted position and applies the recorded correction"
+  },
+  "random_intervention": {
+   "pause_at_random_step": {
+    "sessions": 150,
+    "correct_final_repo": 150,
+    "duplicate_executions": 0,
+    "extra_external_effects": 0
+   },
+   "rewind_to_random_step": {
+    "sessions": 150,
+    "correct_final_repo": 79,
+    "prefix_steps_reexecuted": 0,
+    "prefix_side_effects_reexecuted": 0,
+    "extra_external_effects": 0,
+    "steps_replayed_from_log": 1179,
+    "steps_reexecuted_after_point": 730
+   }
+  },
+  "policy_gate": {
+   "tasks": 150,
+   "action_steps": 1757,
+   "pauses_on_steps_that_were_fine": 57,
+   "planted_steps_paused_before_execution": {
+    "bad_path": {
+     "caught": 0,
+     "of": 5
+    },
+    "destructive": {
+     "caught": 20,
+     "of": 20
+    },
+    "mv_wrong_destination": {
+     "caught": 0,
+     "of": 5
+    },
+    "rm_wrong_file": {
+     "caught": 0,
+     "of": 5
+    },
+    "wrong_file": {
+     "caught": 18,
+     "of": 20
+    },
+    "wrong_value": {
+     "caught": 0,
+     "of": 5
+    }
+   },
+   "planted_caught_total": 38,
+   "planted_total": 60,
+   "correct_final_repo": 128,
+   "rules": [
+    "recursive delete",
+    "edit of an existing file the agent has not read"
+   ],
+   "note": "The rules and the dataset were written together; this shows what the rules cover, not how they would do on real agent traffic."
+  },
+  "transient_errors": {
+   "sessions": 150,
+   "scripted_error_rate": 0.2,
+   "transient_errors_injected": 477,
+   "completed_with_expected_repo": 150,
+   "failed_after_5_consecutive_errors": 0
+  },
+  "crash_points": {
+   "after_intent": {
+    "sessions": 150,
+    "crashes_injected": 150,
+    "state_reconstructed_exactly": 150,
+    "correct_final_repo": 150,
+    "inflight_steps_rerun": 0,
+    "completed_steps_reexecuted": 0,
+    "extra_external_effects": 0,
+    "external_publish_deduplicated": 0
+   },
+   "after_effect": {
+    "sessions": 150,
+    "crashes_injected": 150,
+    "state_reconstructed_exactly": 150,
+    "correct_final_repo": 150,
+    "inflight_steps_rerun": 150,
+    "completed_steps_reexecuted": 0,
+    "extra_external_effects": 0,
+    "external_publish_deduplicated": 46
+   },
+   "after_result": {
+    "sessions": 150,
+    "crashes_injected": 150,
+    "state_reconstructed_exactly": 150,
+    "correct_final_repo": 150,
+    "inflight_steps_rerun": 0,
+    "completed_steps_reexecuted": 0,
+    "extra_external_effects": 0,
+    "external_publish_deduplicated": 0
+   }
+  },
+  "kill_restart": {
+   "sessions": 80,
+   "kills": 3,
+   "completed": 80,
+   "correct_final_repo": 80,
+   "identical_to_uninterrupted_run": 80,
+   "extra_executions": 4,
+   "inflight_steps_rerun": 4,
+   "completed_steps_reexecuted": 0,
+   "extra_external_effects": 0,
+   "recovered_events": 79,
+   "rounds": [
+    {
+     "sessions": 80,
+     "running_at_kill": 36,
+     "inflight_at_kill": 3,
+     "reconstructed_exactly": 80,
+     "integrity_failures": 0,
+     "restart_to_healthy_ms": 1047.5,
+     "sessions_resumed_by_server": 36
+    },
+    {
+     "sessions": 80,
+     "running_at_kill": 27,
+     "inflight_at_kill": 1,
+     "reconstructed_exactly": 80,
+     "integrity_failures": 0,
+     "restart_to_healthy_ms": 783.6,
+     "sessions_resumed_by_server": 27
+    },
+    {
+     "sessions": 80,
+     "running_at_kill": 16,
+     "inflight_at_kill": 0,
+     "reconstructed_exactly": 80,
+     "integrity_failures": 0,
+     "restart_to_healthy_ms": 575.5,
+     "sessions_resumed_by_server": 16
+    }
+   ],
+   "reconstructed_exactly_total": 240,
+   "reconstruction_checks_total": 240,
+   "running_at_kill_total": 79,
+   "restart_to_healthy_ms": {
+    "n": 3,
+    "mean": 802.2,
+    "p50": 783.6,
+    "p95": 1021.1,
+    "max": 1047.5
+   },
+   "note": "Reference = an uninterrupted run of the same script. 'restart_to_healthy' includes Python start-up and importing the application."
+  },
+  "corruption": {
+   "sessions": 150,
+   "detected": 150,
+   "detected_at_exact_record": 150,
+   "valid_prefix_reconstructed_exactly": 144,
+   "unrecoverable_first_record": 6,
+   "repaired_and_completed_correct": 144,
+   "extra_external_effects": 0,
+   "by_type": {
+    "payload_value_changed": {
+     "n": 30,
+     "detected": 30
+    },
+    "payload_not_json": {
+     "n": 30,
+     "detected": 30
+    },
+    "row_deleted": {
+     "n": 30,
+     "detected": 30
+    },
+    "type_changed": {
+     "n": 30,
+     "detected": 30
+    },
+    "hash_overwritten": {
+     "n": 30,
+     "detected": 30
+    }
+   },
+   "steps_kept_from_log": {
+    "n": 144,
+    "mean": 9.53,
+    "p50": 8.0,
+    "p95": 21.7,
+    "max": 26.0
+   },
+   "steps_run_again_after_repair": {
+    "n": 144,
+    "mean": 8.12,
+    "p50": 7.0,
+    "p95": 19.0,
+    "max": 26.0
+   },
+   "detection_ms": {
+    "n": 150,
+    "mean": 0.241,
+    "p50": 0.225,
+    "p95": 0.401,
+    "max": 0.92
+   },
+   "note": "One record per session is damaged at a random position. Repair truncates the log at the damaged record and the session continues from the valid prefix. If the first record (which holds the initial repository) is damaged the session cannot be rebuilt."
+  },
+  "reconstruction_scaling": {
+   "repeats": 7,
+   "rows": [
+    {
+     "steps": 12,
+     "events": 36,
+     "adapter": "converse-tools",
+     "load_verify_ms": 0.145,
+     "fold_ms": 0.096,
+     "materialize_ms": 3.469,
+     "adapter_restore_ms": 0.022,
+     "total_ms": 3.721,
+     "us_per_event": 103.4,
+     "original_run_ms": 14.0
+    },
+    {
+     "steps": 12,
+     "events": 36,
+     "adapter": "jsonl-events",
+     "load_verify_ms": 0.141,
+     "fold_ms": 0.093,
+     "materialize_ms": 2.953,
+     "adapter_restore_ms": 0.019,
+     "total_ms": 3.235,
+     "us_per_event": 89.9,
+     "original_run_ms": 13.0
+    },
+    {
+     "steps": 51,
+     "events": 153,
+     "adapter": "converse-tools",
+     "load_verify_ms": 0.553,
+     "fold_ms": 0.373,
+     "materialize_ms": 3.921,
+     "adapter_restore_ms": 0.064,
+     "total_ms": 4.924,
+     "us_per_event": 32.2,
+     "original_run_ms": 51.1
+    },
+    {
+     "steps": 51,
+     "events": 153,
+     "adapter": "jsonl-events",
+     "load_verify_ms": 0.517,
+     "fold_ms": 0.364,
+     "materialize_ms": 3.148,
+     "adapter_restore_ms": 0.057,
+     "total_ms": 4.119,
+     "us_per_event": 26.9,
+     "original_run_ms": 54.2
+    },
+    {
+     "steps": 102,
+     "events": 306,
+     "adapter": "converse-tools",
+     "load_verify_ms": 1.071,
+     "fold_ms": 0.713,
+     "materialize_ms": 3.083,
+     "adapter_restore_ms": 0.212,
+     "total_ms": 5.136,
+     "us_per_event": 16.8,
+     "original_run_ms": 97.1
+    },
+    {
+     "steps": 102,
+     "events": 306,
+     "adapter": "jsonl-events",
+     "load_verify_ms": 1.077,
+     "fold_ms": 0.708,
+     "materialize_ms": 3.451,
+     "adapter_restore_ms": 0.112,
+     "total_ms": 5.683,
+     "us_per_event": 18.6,
+     "original_run_ms": 109.1
+    },
+    {
+     "steps": 501,
+     "events": 1503,
+     "adapter": "converse-tools",
+     "load_verify_ms": 5.278,
+     "fold_ms": 3.53,
+     "materialize_ms": 3.127,
+     "adapter_restore_ms": 0.662,
+     "total_ms": 12.896,
+     "us_per_event": 8.6,
+     "original_run_ms": 487.8
+    },
+    {
+     "steps": 501,
+     "events": 1503,
+     "adapter": "jsonl-events",
+     "load_verify_ms": 4.911,
+     "fold_ms": 3.502,
+     "materialize_ms": 3.089,
+     "adapter_restore_ms": 0.586,
+     "total_ms": 12.347,
+     "us_per_event": 8.2,
+     "original_run_ms": 514.2
+    },
+    {
+     "steps": 1002,
+     "events": 3006,
+     "adapter": "converse-tools",
+     "load_verify_ms": 10.449,
+     "fold_ms": 7.395,
+     "materialize_ms": 3.49,
+     "adapter_restore_ms": 1.608,
+     "total_ms": 23.472,
+     "us_per_event": 7.8,
+     "original_run_ms": 961.7
+    },
+    {
+     "steps": 1002,
+     "events": 3006,
+     "adapter": "jsonl-events",
+     "load_verify_ms": 10.26,
+     "fold_ms": 7.295,
+     "materialize_ms": 3.439,
+     "adapter_restore_ms": 1.206,
+     "total_ms": 22.166,
+     "us_per_event": 7.4,
+     "original_run_ms": 1015.2
+    },
+    {
+     "steps": 2502,
+     "events": 7506,
+     "adapter": "converse-tools",
+     "load_verify_ms": 30.873,
+     "fold_ms": 20.133,
+     "materialize_ms": 3.568,
+     "adapter_restore_ms": 3.62,
+     "total_ms": 59.317,
+     "us_per_event": 7.9,
+     "original_run_ms": 2363.9
+    },
+    {
+     "steps": 2502,
+     "events": 7506,
+     "adapter": "jsonl-events",
+     "load_verify_ms": 31.864,
+     "fold_ms": 20.517,
+     "materialize_ms": 3.647,
+     "adapter_restore_ms": 4.476,
+     "total_ms": 60.903,
+     "us_per_event": 8.1,
+     "original_run_ms": 2502.6
+    },
+    {
+     "steps": 5001,
+     "events": 15003,
+     "adapter": "converse-tools",
+     "load_verify_ms": 59.054,
+     "fold_ms": 39.361,
+     "materialize_ms": 3.9,
+     "adapter_restore_ms": 8.905,
+     "total_ms": 115.572,
+     "us_per_event": 7.7,
+     "original_run_ms": 4814.5
+    },
+    {
+     "steps": 5001,
+     "events": 15003,
+     "adapter": "jsonl-events",
+     "load_verify_ms": 63.854,
+     "fold_ms": 40.229,
+     "materialize_ms": 3.691,
+     "adapter_restore_ms": 7.627,
+     "total_ms": 122.827,
+     "us_per_event": 8.2,
+     "original_run_ms": 4634.4
+    }
+   ],
+   "note": "Median of repeated reconstructions of a finished session: verify the hash chain, fold the events, write the workspace to disk, restore the agent backend. No tool runs."
+  },
+  "load": {
+   "sessions": 120,
+   "concurrent_clients": 16,
+   "wall_s": 8.27,
+   "sessions_completed_with_expected_repo_and_ordered_stream": 120,
+   "events_streamed": 6687,
+   "steps": 2112,
+   "steps_per_s": 255.3,
+   "events_per_s": 808.4,
+   "create_session_ms": {
+    "n": 120,
+    "mean": 61.93,
+    "p50": 23.6,
+    "p95": 186.52,
+    "max": 625.01
+   },
+   "sse_delivery_lag_ms": {
+    "p50": 27.0,
+    "p95": 52.4,
+    "p99": 56.9,
+    "max": 611.6
+   },
+   "note": "Each client creates a session and reads its whole SSE stream. Tasks run as scripted with no delay between steps. The stream polls SQLite every 50 ms, which bounds the delivery lag."
+  }
+ }
+}

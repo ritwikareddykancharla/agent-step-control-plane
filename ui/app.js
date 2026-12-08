@@ -3,6 +3,10 @@
 "use strict";
 
 const $ = (sel, root = document) => root.querySelector(sel);
+const put = (n, ...kids) => {
+  for (const c of kids.flat(Infinity)) if (c !== null && c !== undefined && c !== false) n.append(c);
+  return n;
+};
 const el = (tag, attrs = {}, ...children) => {
   const n = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
@@ -12,7 +16,7 @@ const el = (tag, attrs = {}, ...children) => {
     else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
     else n.setAttribute(k, v === true ? "" : v);
   }
-  for (const c of children.flat()) if (c !== null && c !== undefined && c !== false) n.append(c);
+  put(n, children);
   return n;
 };
 const getJSON = async (url, opts) => {
@@ -21,7 +25,7 @@ const getJSON = async (url, opts) => {
   return r.json();
 };
 
-const state = { traces: [], current: null, open: new Set(), live: false, liveId: null, stream: null, tasks: [] };
+const state = { mode: "recorded", traces: [], current: null, open: new Set(), live: false, liveId: null, stream: null, tasks: [] };
 
 /* ---------- theme ---------- */
 const themeBtn = $("#theme");
@@ -59,7 +63,7 @@ function diffView(diff) {
     else if (line.startsWith("@@")) cls = "hunk";
     else if (line.startsWith("+")) cls = "add";
     else if (line.startsWith("-")) cls = "del";
-    pre.append(el("span", { class: cls, text: line || " " }));
+    put(pre, el("span", { class: cls, text: line || " " }));
   }
   return pre;
 }
@@ -99,32 +103,32 @@ function chips(s) {
 function stepBody(s) {
   const body = el("div", { class: "body" });
   if (s.kind === "reasoning") {
-    body.append(el("p", { text: s.payload.text }));
+    put(body, el("p", { text: s.payload.text }));
   } else {
     const d = s.decision || {};
     const prior = (s.prior || [])[s.prior.length - 1];
     if (d.decision === "edit" || prior) {
       const before = el("div", {}, el("h5", { text: d.decision === "edit" ? "Proposed by the agent" : "First attempt" }), payloadView(s.kind, s.payload));
-      if (prior && prior.result) before.append(el("h4", { text: "What happened when it ran" }), resultView(prior.result));
-      else if (d.decision === "edit") before.append(el("p", { class: "small", text: "Never executed in this form." }));
+      if (prior && prior.result) put(before, el("h4", { text: "What happened when it ran" }), resultView(prior.result));
+      else if (d.decision === "edit") put(before, el("p", { class: "small", text: "Never executed in this form." }));
       const label = d.decision === "edit" ? "Edited by " + d.actor : d.decision === "reject" ? "Rejected by " + d.actor : "Run again after rewind";
       const after = el("div", { class: "now" }, el("h5", { text: label }));
-      if (d.decision === "edit") after.append(payloadView(s.kind, d.edited));
-      if (d.note) after.append(el("p", { class: "small", text: `Note: "${d.note}"` }));
-      after.append(el("h4", { text: "Result" }), resultView(s.result));
-      body.append(el("h4", { text: "Original and replacement" }), el("div", { class: "versus" }, before, after));
+      if (d.decision === "edit") put(after, payloadView(s.kind, d.edited));
+      if (d.note) put(after, el("p", { class: "small", text: `Note: "${d.note}"` }));
+      put(after, el("h4", { text: "Result" }), resultView(s.result));
+      put(body, el("h4", { text: "Original and replacement" }), el("div", { class: "versus" }, before, after));
     } else {
-      body.append(el("h4", { text: s.kind === "file_diff" ? "Proposed change" : "Call" }), payloadView(s.kind, s.payload));
+      put(body, el("h4", { text: s.kind === "file_diff" ? "Proposed change" : "Call" }), payloadView(s.kind, s.payload));
       if (d.decision) {
         const who = d.actor === "auto" ? "Approved automatically (no gate applied to this step)." : `${d.decision === "reject" ? "Rejected" : "Approved"} by ${d.actor}.`;
-        body.append(el("p", { class: "small", text: who + (d.note ? ` Note: "${d.note}"` : "") }));
+        put(body, el("p", { class: "small", text: who + (d.note ? ` Note: "${d.note}"` : "") }));
       }
-      if (s.awaiting) body.append(el("p", { class: "small", text: "Stopped here: " + s.awaiting.join("; ") + "." }));
-      body.append(el("h4", { text: "Result" }), resultView(s.result));
+      if (s.awaiting) put(body, el("p", { class: "small", text: "Stopped here: " + s.awaiting.join("; ") + "." }));
+      put(body, el("h4", { text: "Result" }), resultView(s.result));
     }
-    if (state.live) body.append(actionsFor(s));
+    if (state.mode === "live") put(body, actionsFor(s));
   }
-  if (s.native) body.append(el("details", { class: "native" }, el("summary", { text: "Native event from the agent backend" }), el("pre", { class: "wrap", text: JSON.stringify(s.native, null, 2) })));
+  if (s.native) put(body, el("details", { class: "native" }, el("summary", { text: "Native event from the agent backend" }), el("pre", { class: "wrap", text: JSON.stringify(s.native, null, 2) })));
   return body;
 }
 
@@ -137,8 +141,8 @@ function stepItem(s) {
     el("span", { class: "kind", text: KIND[s.kind] }),
     el("span", { class: "what" + (s.kind === "reasoning" ? "" : " mono"), text: what }),
     el("span", { class: "chips" }, chips(s)));
-  li.append(el("span", { class: "n", text: String(s.index), "aria-hidden": "true" }), btn);
-  if (open) li.append(stepBody(s));
+  put(li, el("span", { class: "n", text: String(s.index), "aria-hidden": "true" }), btn);
+  if (open) put(li, stepBody(s));
   return li;
 }
 
@@ -181,13 +185,13 @@ function renderTape() {
   const bySeq = new Map(doc.steps.map(s => [s.seq, s]));
   let first = true;
   for (const e of doc.events) {
-    if (bySeq.has(e.seq)) { tape.append(stepItem(bySeq.get(e.seq))); continue; }
+    if (bySeq.has(e.seq)) { put(tape, stepItem(bySeq.get(e.seq))); continue; }
     if (e.type === "resumed" && first) { first = false; continue; }
     // a 'completed' that was later rewound is still worth showing: it is why the reviewer stepped in
     const m = markerItem(e, doc);
-    if (m) tape.append(m);
+    if (m) put(tape, m);
   }
-  if (!doc.events.length) tape.append(el("li", { class: "marker plain" }, el("div", { text: "No events yet." })));
+  if (!doc.events.length) put(tape, el("li", { class: "marker plain" }, el("div", { text: "No events yet." })));
 }
 
 function renderFacts() {
@@ -197,16 +201,16 @@ function renderFacts() {
   if (!doc) return;
   const s = doc.session;
   const touched = doc.steps.filter(x => x.decision && x.decision.actor !== "auto").map(x => x.index);
-  box.append(el("h3", { text: doc.title || `Live session ${s.id}` }));
-  if (doc.description) box.append(el("p", { text: doc.description }));
-  box.append(el("p", { class: "task", text: s.instruction || (doc.task && doc.task.instruction) || "" }));
+  put(box, el("h3", { text: doc.title || `Live session ${s.id}` }));
+  if (doc.description) put(box, el("p", { text: doc.description }));
+  put(box, el("p", { class: "task", text: s.instruction || (doc.task && doc.task.instruction) || "" }));
   const rows = [["Status", s.status], ["Adapter", s.adapter], ["Model", s.model], ["Steps", String(s.steps)], ["Log records", String(s.events)],
     ["Reviewer acted on", touched.length ? "step " + touched.join(", ") : "nothing"]];
   if (doc.task && doc.task.planted) rows.push(["Planted bad step", `step ${doc.task.planted.index} (${doc.task.planted.kind.replace("_", " ")})`]);
   if (s.final) rows.push(["Final repository", doc.task ? (s.final.digest === doc.task.expected_digest ? "matches expected" : "differs from expected") : s.final.digest.slice(0, 12)]);
   const dl = el("dl");
-  for (const [k, v] of rows) dl.append(el("dt", { text: k }), el("dd", { text: v }));
-  box.append(dl);
+  for (const [k, v] of rows) put(dl, el("dt", { text: k }), el("dd", { text: v }));
+  put(box, dl);
 }
 
 function show(doc, openDefaults = true) {
@@ -225,17 +229,18 @@ function renderPicker(selected) {
   const picker = $("#picker");
   picker.replaceChildren();
   for (const t of state.traces) {
-    picker.append(el("button", { type: "button", role: "tab", "aria-selected": String(selected === t.name), onclick: () => selectTrace(t.name) },
+    put(picker, el("button", { type: "button", role: "tab", "aria-selected": String(selected === t.name), onclick: () => selectTrace(t.name) },
       t.title, el("small", { text: `recorded, ${t.adapter}, ${t.steps} steps` })));
   }
   if (state.live) {
-    picker.append(el("button", { type: "button", role: "tab", "aria-selected": String(selected === "__live"), onclick: selectLive },
+    put(picker, el("button", { type: "button", role: "tab", "aria-selected": String(selected === "__live"), onclick: selectLive },
       "Live session", el("small", { text: "runs on this server" })));
   }
 }
 
 async function selectTrace(name) {
   stopStream();
+  state.mode = "recorded";
   $("#live-bar").hidden = true;
   const t = state.traces.find(x => x.name === name);
   renderPicker(name);
@@ -286,7 +291,7 @@ function actionsFor(s) {
   const doc = state.current;
   const status = doc.session.status;
   const box = el("div", { class: "actions" });
-  if (status === "running") { box.append(el("p", { class: "small", text: "Pause the session to intervene on this step." })); return box; }
+  if (status === "running") { put(box, el("p", { class: "small", text: "Pause the session to intervene on this step." })); return box; }
   const pending = doc.session.pending_step === s.index && !s.decision;
   const note = el("input", { type: "text", placeholder: "Note for the log (optional)", "aria-label": "Note" });
   const editor = el("textarea", { hidden: true, "aria-label": "Edited step as JSON", spellcheck: "false" });
@@ -299,16 +304,17 @@ function actionsFor(s) {
   const editBtn = el("button", { class: "btn", type: "button", text: "Edit step", onclick: () => {
     if (editor.hidden) { editor.hidden = false; editBtn.textContent = "Run edited step"; } else send("edit");
   } });
-  box.append(note,
+  put(box, note,
     el("button", { class: "btn primary", type: "button", text: pending ? "Approve" : "Run again from here", onclick: () => send("approve") }),
     editBtn,
     el("button", { class: "btn danger", type: "button", text: "Reject step", onclick: () => send("reject") }),
     editor);
-  if (!pending) box.append(el("p", { class: "small", text: `Acting on this step rewinds the session to it. Steps 0 to ${s.index - 1} are replayed from the log; later steps run again.` }));
+  if (!pending) put(box, el("p", { class: "small", text: `Acting on this step rewinds the session to it. Steps 0 to ${s.index - 1} are replayed from the log; later steps run again.` }));
   return box;
 }
 
 async function selectLive() {
+  state.mode = "live";
   renderPicker("__live");
   const bar = $("#live-bar");
   bar.hidden = false;
@@ -319,7 +325,7 @@ async function selectLive() {
     const adapter = el("select", { id: "live-adapter", "aria-label": "Adapter" }, el("option", { text: "converse-tools" }), el("option", { text: "jsonl-events" }));
     const gate = el("select", { id: "live-gate", "aria-label": "Gate" },
       el("option", { value: "policy", text: "Stop on flagged steps" }), el("option", { value: "review_all", text: "Stop on every action" }), el("option", { value: "auto", text: "Do not stop" }));
-    bar.append(task, adapter, gate,
+    put(bar, task, adapter, gate,
       el("button", { class: "btn primary", type: "button", text: "Start session", onclick: () => act(async () => {
         const g = gate.value === "policy" ? { mode: "auto", policy: true } : { mode: gate.value };
         const r = await post("/api/sessions", { task_id: task.value, adapter: adapter.value, gate: g, step_delay_ms: 250 });
@@ -341,7 +347,7 @@ function table(caption, head, rows, cls = "") {
     el("tbody", {}, rows.map(r => el("tr", {}, r.map((c, i) => {
       const h = head[i];
       const td = el("td", { class: (h.num ? "num " : "") + (h.cls || ""), "data-l": h.l || null });
-      td.append(c instanceof Node ? c : String(c));
+      put(td, c instanceof Node ? c : String(c));
       return td;
     })))));
   return el("div", { class: "tablewrap" }, t);
