@@ -1,5 +1,7 @@
 # agent-step-control-plane
 
+**Live UI:** https://d29w76gwpk6m08.cloudfront.net · **Design:** [doc/system_design.md](doc/system_design.md) · **API:** [doc/api.md](doc/api.md)
+
 A control plane for coding-agent sessions. Every step an agent takes (reasoning text, a proposed file diff, a
 tool call, a tool result) is appended to an event log before anything runs. A reviewer can pause the session,
 inspect any step, approve it, edit it (change the diff or the tool arguments) or reject it, and resume from
