@@ -1,0 +1,23 @@
+# Not built or tested on the development machine (Docker was not installed there).
+services:
+  control-plane:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      ASCP_DATA_DIR: /data
+      ASCP_SQLITE_SYNC: NORMAL
+      # For sessions created with "llm": "bedrock" (the image must then be built with the bedrock extra):
+      AWS_REGION: ${AWS_REGION:-us-west-2}
+      BEDROCK_MODEL_ID: ${BEDROCK_MODEL_ID:-us.anthropic.claude-sonnet-4-6}
+    volumes:
+      - ascp-data:/data     # sessions.db lives here, so sessions survive `docker compose restart`
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  ascp-data:

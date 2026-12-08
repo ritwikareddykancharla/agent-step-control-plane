@@ -1,0 +1,140 @@
+{
+ "runs": [
+  {
+   "meta": {
+    "model": "Amazon Bedrock Converse: us.anthropic.claude-sonnet-4-6 (us-west-2)",
+    "model_id": "us.anthropic.claude-sonnet-4-6",
+    "region": "us-west-2",
+    "generated_at": "2026-12-08T21:54:36+0530",
+    "tasks": 2,
+    "baseline_tasks": 0,
+    "attempted": 2,
+    "errors": [
+     {
+      "task": "task-036",
+      "adapter": "converse-tools",
+      "error": "LLMTransientError: An error occurred (ThrottlingException) when calling the Converse operation (reached max retries: 1): Too many requests, please wait before trying again."
+     }
+    ],
+    "input_tokens": 10586,
+    "output_tokens": 631,
+    "model_calls": 10,
+    "estimated_cost_usd": 0.041,
+    "price_usd_per_mtok": {
+     "input": 3.0,
+     "output": 15.0
+    },
+    "wall_s": 261.5,
+    "seed": 20261208,
+    "note": "Real model, no script and no planted steps. The baseline ran on fewer tasks than the control plane. Baseline cells marked 'derived' were computed from the control plane's log, not run. The reviewer is scripted and approves every step the policy gate stops."
+   },
+   "rows": [
+    {
+     "metric": "Tasks finished with the check passing",
+     "control_plane": "2/2",
+     "baseline": "0/0"
+    },
+    {
+     "metric": "Final repository byte-identical to the scripted reference",
+     "control_plane": "2/2",
+     "baseline": "0/0"
+    },
+    {
+     "metric": "Sessions with an injected runner abort",
+     "control_plane": "2/2",
+     "baseline": "not applicable"
+    },
+    {
+     "metric": "Rebuilt state equals the workspace on disk before the aborted step",
+     "control_plane": "1/2",
+     "baseline": "no state kept"
+    },
+    {
+     "metric": "Model calls made while rebuilding state",
+     "control_plane": "0",
+     "baseline": "0.5 per session would be repeated (derived: calls made before the abort)"
+    },
+    {
+     "metric": "Completed steps executed again after recovery",
+     "control_plane": "1",
+     "baseline": "1.0 per session would be repeated (derived)"
+    },
+    {
+     "metric": "In-flight steps run again after recovery",
+     "control_plane": "0",
+     "baseline": "not applicable"
+    },
+    {
+     "metric": "Replay mismatches (logged digest differs from folded state)",
+     "control_plane": "0",
+     "baseline": "not applicable"
+    },
+    {
+     "metric": "Steps per task, mean",
+     "control_plane": "8.0",
+     "baseline": "n/a"
+    },
+    {
+     "metric": "Model calls per task, mean",
+     "control_plane": "2.5",
+     "baseline": "n/a"
+    },
+    {
+     "metric": "Policy gate pauses on model-proposed steps (all approved by the scripted reviewer)",
+     "control_plane": "0",
+     "baseline": "not applicable"
+    }
+   ],
+   "control_plane": [
+    {
+     "task": "task-036",
+     "adapter": "converse-tools",
+     "session": "s_f05a67018625",
+     "crash_injected": true,
+     "model_calls_during_rebuild": 0,
+     "rebuilt_state_matches_disk_before_crash": true,
+     "calls_before_crash": 1,
+     "input_tokens_before_crash": 931,
+     "steps_before_crash": 2,
+     "status": "completed",
+     "steps": 5,
+     "check_passed": true,
+     "exact_expected_repo": true,
+     "replay_mismatches": 0,
+     "policy_pauses": 0,
+     "inflight_steps_rerun": 0,
+     "completed_steps_reexecuted": 0,
+     "paused_and_resumed": false,
+     "calls": 1,
+     "input_tokens": 931,
+     "output_tokens": 78
+    },
+    {
+     "task": "task-065",
+     "adapter": "jsonl-events",
+     "session": "s_446b3e23653d",
+     "crash_injected": true,
+     "status": "completed",
+     "steps": 11,
+     "check_passed": true,
+     "exact_expected_repo": true,
+     "replay_mismatches": 0,
+     "policy_pauses": 0,
+     "inflight_steps_rerun": 0,
+     "completed_steps_reexecuted": 1,
+     "paused_and_resumed": false,
+     "calls": 4,
+     "input_tokens": 4318,
+     "output_tokens": 249
+    }
+   ],
+   "baseline": [
+    {
+     "task": "task-036",
+     "adapter": "converse-tools",
+     "error": "LLMTransientError: An error occurred (ThrottlingException) when calling the Converse operation (reached max retries: 1): Too many requests, please wait before trying again."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent step control plane</title>
+<meta name="description" content="Event-logged control plane for coding-agent sessions: inspect, approve, edit or reject any step and resume without repeating earlier side effects.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script>
+  (function () {
+    var t = localStorage.getItem("ascp-theme");
+    if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.dataset.theme = t;
+  })();
+</script>
+</head>
+<body>
+<a class="skip" href="#session">Skip to the recorded session</a>
+
+<header class="top">
+  <div class="top-row">
+    <p class="project">agent-step-control-plane</p>
+    <button id="theme" class="quiet" type="button" aria-label="Switch between light and dark theme">Dark theme</button>
+  </div>
+  <h1>Every step a coding agent takes is logged before it runs. A reviewer can stop the session at any step, change it, and resume from there.</h1>
+  <p class="lede">Reasoning, proposed diffs, tool calls and tool results go into an append-only, hash-chained log in SQLite.
+  Session state is rebuilt from that log alone, so resuming after an intervention or a server restart replays earlier
+  tool results instead of running the tools again. Two agent backends with different output formats feed the same log
+  through an adapter interface.</p>
+  <p class="model-note" id="model-note">Loading results.</p>
+</header>
+
+<main>
+<section id="session" aria-labelledby="session-h">
+  <div class="section-head">
+    <h2 id="session-h">A session, step by step</h2>
+    <p>These are recordings of real runs from the benchmark. Open a step to see what the agent proposed, what a
+    reviewer decided and what the tool returned.</p>
+  </div>
+
+  <div class="picker" role="tablist" aria-label="Sessions" id="picker"></div>
+
+  <div class="session-grid">
+    <aside class="facts" id="facts" aria-live="polite"></aside>
+    <div>
+      <div class="live-bar" id="live-bar" hidden></div>
+      <ol class="tape" id="tape"></ol>
+    </div>
+  </div>
+</section>
+
+<section id="design" aria-labelledby="design-h">
+  <div class="section-head">
+    <h2 id="design-h">How a step moves through the system</h2>
+    <p>A step is written to the log four times: when the agent proposes it, when it is approved, edited or rejected,
+    when its execution starts, and when its result is known. Recovery uses only what was written.</p>
+  </div>
+  <div class="diagram-wrap">
+  <svg class="diagram" viewBox="0 0 1040 470" role="img" aria-labelledby="dg-t dg-d">
+    <title id="dg-t">Architecture</title>
+    <desc id="dg-d">Agent backends feed adapters, which feed the session runner. The runner appends every step to the event log, asks the gate for a decision, runs approved steps in the tool executor and logs the result. The REST and SSE API reads the log. After a restart or an intervention the runner rebuilds state from the log.</desc>
+    <defs>
+      <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="ah"/></marker>
+      <marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="ah warn"/></marker>
+    </defs>
+    <g class="node"><rect x="10" y="40" width="190" height="64" rx="6"/><text x="105" y="66">Agent backend A</text><text x="105" y="86" class="sub">message + tool-use blocks</text></g>
+    <g class="node"><rect x="10" y="130" width="190" height="64" rx="6"/><text x="105" y="156">Agent backend B</text><text x="105" y="176" class="sub">JSON lines, shell strings</text></g>
+    <g class="node soft"><rect x="10" y="232" width="190" height="56" rx="6"/><text x="105" y="256">LLMClient</text><text x="105" y="274" class="sub">Scripted or Bedrock</text></g>
+    <g class="node"><rect x="250" y="76" width="150" height="82" rx="6"/><text x="325" y="110">Adapters</text><text x="325" y="130" class="sub">normalise to one</text><text x="325" y="146" class="sub">step format</text></g>
+    <g class="node strong"><rect x="450" y="40" width="200" height="154" rx="6"/><text x="550" y="70">Session runner</text><text x="550" y="96" class="sub">1 propose</text><text x="550" y="116" class="sub">2 decide (gate)</text><text x="550" y="136" class="sub">3 mark started</text><text x="550" y="156" class="sub">4 run, log result</text></g>
+    <g class="node"><rect x="710" y="20" width="150" height="60" rx="6"/><text x="785" y="46">Gate</text><text x="785" y="64" class="sub">breakpoints, rules</text></g>
+    <g class="node"><rect x="710" y="112" width="150" height="82" rx="6"/><text x="785" y="140">Tool executor</text><text x="785" y="160" class="sub">workspace files,</text><text x="785" y="176" class="sub">external publish</text></g>
+    <g class="node store"><rect x="450" y="262" width="200" height="80" rx="6"/><text x="550" y="292">Event log</text><text x="550" y="312" class="sub">SQLite, append-only,</text><text x="550" y="328" class="sub">hash-chained</text></g>
+    <g class="node store"><rect x="900" y="112" width="130" height="82" rx="6"/><text x="965" y="140">Workspace</text><text x="965" y="160" class="sub">directory rebuilt</text><text x="965" y="176" class="sub">from the log</text></g>
+    <g class="node"><rect x="710" y="262" width="150" height="80" rx="6"/><text x="785" y="292">REST + SSE API</text><text x="785" y="312" class="sub">inspect, pause,</text><text x="785" y="328" class="sub">decide, resume</text></g>
+    <g class="node soft"><rect x="900" y="262" width="130" height="80" rx="6"/><text x="965" y="296">Reviewer</text><text x="965" y="316" class="sub">person or agent</text></g>
+    <g class="node warn"><rect x="250" y="262" width="150" height="80" rx="6"/><text x="325" y="290">Replay</text><text x="325" y="310" class="sub">fold log to state,</text><text x="325" y="326" class="sub">no tool runs</text></g>
+    <g class="edges">
+      <path d="M200 72 H225 V105 H250" marker-end="url(#ah)"/>
+      <path d="M200 162 H225 V128 H250" marker-end="url(#ah)"/>
+      <path d="M105 232 V194" marker-end="url(#ah)" class="dash"/>
+      <path d="M400 117 H450" marker-end="url(#ah)"/>
+      <path d="M650 62 H710" marker-end="url(#ah)" marker-start="url(#ah)"/>
+      <path d="M650 152 H710" marker-end="url(#ah)" marker-start="url(#ah)"/>
+      <path d="M860 152 H900" marker-end="url(#ah)"/>
+      <path d="M550 194 V262" marker-end="url(#ah)"/>
+      <path d="M650 302 H710" marker-end="url(#ah)" marker-start="url(#ah)"/>
+      <path d="M860 302 H900" marker-end="url(#ah)" marker-start="url(#ah)"/>
+    </g>
+    <g class="edges warn">
+      <path d="M450 302 H400" marker-end="url(#ah2)"/>
+      <path d="M325 262 V158" marker-end="url(#ah2)"/>
+      <path d="M290 262 V220 H470 V194" marker-end="url(#ah2)"/>
+      <path d="M325 342 V400 H965 V194" marker-end="url(#ah2)"/>
+    </g>
+    <text x="560" y="232" class="lbl">append</text>
+    <text x="640" y="418" class="lbl warn">after a restart, an intervention or a repair: rebuild runner, agent state and workspace from the log</text>
+    <text x="10" y="456" class="lbl">Solid: normal path of a step.</text>
+    <text x="270" y="456" class="lbl warn">Amber: recovery path.</text>
+  </svg>
+  </div>
+  <ul class="notes">
+    <li><h3>Decide before effect</h3><p>A step is in the log before anything can run. In review mode, at a breakpoint or when a rule flags it, the runner stops and waits for approve, edit or reject.</p></li>
+    <li><h3>Resume is replay</h3><p>The runner exits whenever a session stops. Resuming starts a new runner that folds the log into files and agent history. Logged results are fed back to the agent; tools are not called for them.</p></li>
+    <li><h3>Intervening on a past step</h3><p>A rewind marker removes later events from the effective history. The raw log keeps them. Steps before the marker are replayed, steps from it onward run again.</p></li>
+    <li><h3>Crash between effect and result</h3><p>The workspace is rebuilt from logged results only, which discards the unlogged change, and that one step runs again. Publishes carry an idempotency key.</p></li>
+  </ul>
+</section>
+
+<section id="results" aria-labelledby="results-h">
+  <div class="section-head">
+    <h2 id="results-h">Measured against restarting from scratch</h2>
+    <p id="results-intro">The baseline runs the same agents and tools with no log and no way to intervene; the only
+    correction is to discard the workspace and run the task again.</p>
+  </div>
+  <div id="summary"></div>
+  <div class="detail-grid">
+    <div id="scaling"></div>
+    <div id="faults"></div>
+    <div id="locate"></div>
+    <div id="load"></div>
+  </div>
+  <div id="bedrock"></div>
+</section>
+</main>
+
+<footer>
+  <p id="foot-note"></p>
+  <p>Source layout: <code>src/agent_step_control</code> (server), <code>bench/</code> (dataset, scenarios, results),
+  <code>doc/</code> (design and API). Results on this page are read from <code>data/results.json</code>.</p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

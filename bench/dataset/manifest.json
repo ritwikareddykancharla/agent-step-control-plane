@@ -1,0 +1,14 @@
+{
+  "by_kind": {
+    "clean": 90,
+    "destructive": 20,
+    "wrong_args": 20,
+    "wrong_file": 20
+  },
+  "max_steps": 30,
+  "mean_steps": 17.61,
+  "min_steps": 7,
+  "seed": 20261208,
+  "sha256": "4dfe68a4ab54abb4ff1fb1506a0874f38cf663dd7de3856ff147bff0bbd68758",
+  "tasks": 150
+}

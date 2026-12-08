@@ -1,0 +1,23 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv python install 3.12
+      - run: uv sync
+      - name: Lint
+        run: uv run ruff check .
+      - name: Dataset is reproducible from its seed
+        run: |
+          uv run python -m bench.generate_dataset
+          git diff --exit-code bench/dataset
+      - name: Tests
+        run: uv run pytest
